@@ -1,0 +1,106 @@
+#include <stdio.h>
+
+#define CURRENT_DAY 100
+#define DAYS_IN_WEEK 7
+
+int g_batch, g_med_id, g_strips, g_expiry;
+double g_price;
+
+void banner(void)
+{
+    printf("======================================================================\n");
+    printf("PHARMACY STOCK & EXPIRY SYSTEM\n");
+    printf("======================================================================\n");
+}
+
+void receive_batch(void)
+{
+    printf("Enter batch number (e.g., 101) : ");
+    scanf("%d", &g_batch);
+    
+    printf("Enter medicine ID (e.g., 1)    : ");
+    scanf("%d", &g_med_id);
+    
+    printf("Enter strips in stock          : ");
+    scanf("%d", &g_strips);
+    if (g_strips < 0) {
+        printf("Strips cannot be negative - set to 0.\n");
+        g_strips = 0;
+    }
+    
+    printf("Enter price per strip          : ");
+    scanf("%lf", &g_price);
+    if (g_price < 0.0) {
+        printf("Price cannot be negative - set to 0.00.\n");
+        g_price = 0.0;
+    }
+    
+    printf("Enter expiry day-number        : ");
+    scanf("%d", &g_expiry);
+}
+
+int main(void)
+{
+    int choice, record_count = 0;
+    double running_total = 0.0;
+    int days_left;
+    double weeks_left, total_val;
+
+    banner();
+
+    do {
+        printf("\n1. Receive a batch\n");
+        printf("2. Sell strips\n");
+        printf("3. Expiring soon\n");
+        printf("4. Below reorder level\n");
+        printf("5. Stock value (Totals)\n");
+        printf("6. Show all stock\n");
+        printf("7. Save & load\n");
+        printf("8. Exit\n");
+        printf("Choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+        case 1:
+            receive_batch();
+            running_total += g_strips * g_price;
+            record_count++;
+            break;
+        case 2:
+            printf("Sell strips feature selected.\n");
+            break;
+        case 3:
+            printf("Expiring soon feature selected.\n");
+            break;
+        case 4:
+            printf("Below reorder level feature selected.\n");
+            break;
+        case 5:
+            printf("Batches entered: %d, Running Total Stock Value: %.2f\n", record_count, running_total);
+            break;
+        case 6:
+            if (record_count > 0) {
+                days_left = g_expiry - CURRENT_DAY;
+                weeks_left = (double)days_left / DAYS_IN_WEEK;
+                total_val = g_strips * g_price;
+                printf("\nBATCH\tMED_ID\tSTRIPS\tPRICE\tTOT_VAL\tDAYS_LFT\tWKS_LFT\n");
+                printf("----------------------------------------------------------------------\n");
+                printf("%d\t%d\t%d\t%.2f\t%.2f\t%d\t\t%.2f\n", 
+                       g_batch, g_med_id, g_strips, g_price, total_val, days_left, weeks_left);
+            } else {
+                printf("No stock records entered yet.\n");
+            }
+            break;
+        case 7:
+            printf("Save & load feature selected.\n");
+            break;
+        case 8:
+            printf("Exiting program. Goodbye!\n");
+            break;
+        default:
+            printf("Invalid choice. Please choose between 1 and 8.\n");
+        }
+    } while (choice != 8);
+
+    return 0;
+}
